@@ -1,17 +1,17 @@
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
-/** Never cache this route — it is a POST endpoint that talks to an API. */
+/** Never cache this route - it is a POST endpoint that talks to an API. */
 export const dynamic = "force-dynamic";
 
-/* ── Config ─────────────────────────────────────────────────────────────── */
+/* �� Config ��������������������������������������������������������������� */
 
 const TO_EMAIL = process.env.CONTACT_TO_EMAIL?.trim() || "rishabhkanha007@gmail.com";
 const RESEND_API_KEY = process.env.RESEND_API_KEY?.trim();
 const FROM_EMAIL =
   process.env.CONTACT_FROM_EMAIL?.trim() || "Portfolio <onboarding@resend.dev>";
 
-/* ── Limits ─────────────────────────────────────────────────────────────── */
+/* �� Limits ��������������������������������������������������������������� */
 
 const MAX_NAME = 100;
 const MAX_EMAIL = 254;
@@ -29,7 +29,7 @@ const RATE_LIMIT_MAX = 3;
  * Best-effort only: on Vercel each serverless instance keeps its own map, so
  * the effective limit scales with traffic rather than being global. Good enough
  * to stop a script hammering one warm instance; for a hard guarantee use a
- * shared store (Upstash/Vercel KV) — see TODO in the final report.
+ * shared store (Upstash/Vercel KV) - see TODO in the final report.
  */
 const hits = new Map<string, number[]>();
 
@@ -55,7 +55,7 @@ const rateLimited = (key: string): boolean => {
   return false;
 };
 
-/* ── Validation ─────────────────────────────────────────────────────────── */
+/* �� Validation ����������������������������������������������������������� */
 
 interface Payload {
   name: string;
@@ -63,7 +63,7 @@ interface Payload {
   phone: string;
   subject: string;
   message: string;
-  /** Honeypot — must stay empty. Bots fill every input they find. */
+  /** Honeypot - must stay empty. Bots fill every input they find. */
   website: string;
 }
 
@@ -111,7 +111,7 @@ const validate = (body: Record<string, unknown>): Result => {
   return { ok: true, payload: { name, email, phone, subject, message, website } };
 };
 
-/* ── Email helpers ──────────────────────────────────────────────────────── */
+/* �� Email helpers �������������������������������������������������������� */
 
 const escapeHtml = (value: string): string =>
   value
@@ -133,7 +133,7 @@ const buildEmail = (p: Payload, ip: string) => {
     "Message:",
     p.message,
     "",
-    "—",
+    "-",
     `Sent from the portfolio contact form (IP ${ip})`,
   ].join("\n");
 
@@ -156,7 +156,7 @@ const buildEmail = (p: Payload, ip: string) => {
   return { subject, text, html };
 };
 
-/* ── Route ──────────────────────────────────────────────────────────────── */
+/* �� Route ���������������������������������������������������������������� */
 
 export async function POST(request: Request) {
   /*
@@ -199,7 +199,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!RESEND_API_KEY) {
+  if (!RESEND_API_KEY || RESEND_API_KEY === "re_your_api_key_here") {
     // Fail loudly in logs, politely to the sender.
     console.error("[contact] RESEND_API_KEY is not set.");
     return NextResponse.json(
@@ -214,6 +214,7 @@ export async function POST(request: Request) {
   try {
     resendResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
+      signal: AbortSignal.timeout(10_000),
       headers: {
         Authorization: `Bearer ${RESEND_API_KEY}`,
         "Content-Type": "application/json",

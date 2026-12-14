@@ -129,10 +129,11 @@ function ContactForm({ onSuccess }: { onSuccess: () => void }) {
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
 
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to send message");
+      if (!response.ok || data?.ok !== true) {
+        setSubmitError(data?.error || "The form could not send your message.");
+        return;
       }
 
       // Reset form after successful submission
@@ -169,7 +170,19 @@ function ContactForm({ onSuccess }: { onSuccess: () => void }) {
             className="mt-0.5 h-4 w-4 shrink-0"
             aria-hidden="true"
           />
-          <span>{submitError}</span>
+          <div>
+            <p>{submitError}</p>
+            <a
+              className="mt-2 inline-block underline"
+              href={`mailto:${personalData.email}?subject=${encodeURIComponent(values.subject.trim() || "Portfolio Contact")}&body=${encodeURIComponent(
+                ["Name: " + values.name.trim(), "Email: " + values.email.trim(),
+                  ...(values.phone.trim() ? ["Phone: " + values.phone.trim()] : []),
+                  "", values.message.trim()].join("\r\n")
+              )}`}
+            >
+              Open email draft
+            </a>
+          </div>
         </div>
       )}
 
