@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { useSmoothScroll } from "@/components/layout/SmoothScroll";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { personalData } from "@/data/personal";
 import {
   Home,
@@ -11,6 +10,7 @@ import {
   Cpu,
   Briefcase,
   GraduationCap,
+  Award,
   Download,
   Mail,
   Search,
@@ -28,30 +28,26 @@ interface Command {
 }
 
 export const CommandPalette: React.FC = () => {
+  const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
-  const { scrollTo } = useSmoothScroll();
-
-  const navigate = useCallback(
-    (id: string) => {
-      setOpen(false);
-      const el = document.getElementById(id);
-      if (el) scrollTo(el, { duration: 1.0 });
-    },
-    [scrollTo]
-  );
+  const navigate = useCallback((id: string) => {
+    setOpen(false);
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+  }, []);
 
   const commands: Command[] = [
     { id: "go-home",        label: "Home",              icon: <Home className="w-4 h-4" />,         action: () => navigate("hero"),         group: "Navigation" },
-    { id: "go-projects",    label: "Selected Work",     icon: <FolderGit2 className="w-4 h-4" />,   action: () => navigate("projects"),     group: "Navigation" },
-    { id: "go-skills",      label: "Services & Skills", icon: <Cpu className="w-4 h-4" />,          action: () => navigate("skills"),       group: "Navigation" },
+    { id: "go-projects",    label: "Projects",     icon: <FolderGit2 className="w-4 h-4" />,   action: () => navigate("projects"),     group: "Navigation" },
+    { id: "go-skills",      label: "Skills", icon: <Cpu className="w-4 h-4" />,          action: () => navigate("skills"),       group: "Navigation" },
     { id: "go-about",       label: "About Me",          icon: <User className="w-4 h-4" />,         action: () => navigate("about"),        group: "Navigation" },
-    { id: "go-experience",  label: "Experience",        icon: <Briefcase className="w-4 h-4" />,    action: () => navigate("experience"),   group: "Navigation" },
+    { id: "go-experience",  label: "Training",        icon: <Briefcase className="w-4 h-4" />,    action: () => navigate("experience"),   group: "Navigation" },
     { id: "go-education",   label: "Education",         icon: <GraduationCap className="w-4 h-4" />,action: () => navigate("education"),    group: "Navigation" },
+    { id: "go-credentials", label: "Credentials", icon: <Award className="w-4 h-4" />, action: () => navigate("certifications"), group: "Navigation" },
     { id: "go-contact",     label: "Contact",           icon: <Mail className="w-4 h-4" />,         action: () => navigate("contact"),      group: "Navigation" },
     {
       id: "dl-resume",
@@ -92,6 +88,8 @@ export const CommandPalette: React.FC = () => {
     const handler = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "k") {
         e.preventDefault();
+        if (!open && document.querySelector('[aria-modal="true"]')) return;
+        setSelected(0);
         setOpen((v) => !v);
         setQuery("");
       }
@@ -108,7 +106,7 @@ export const CommandPalette: React.FC = () => {
       window.removeEventListener("keydown", handler);
       window.removeEventListener("open-command-palette", openFromControl);
     };
-  }, []);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -140,7 +138,7 @@ export const CommandPalette: React.FC = () => {
       window.clearTimeout(focusTimer);
       window.removeEventListener("keydown", handleDialogKeyDown);
       document.body.style.overflow = previousOverflow;
-      previousFocus.current?.focus();
+      previousFocus.current?.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -154,7 +152,7 @@ export const CommandPalette: React.FC = () => {
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setSelected((s) => Math.min(s + 1, filtered.length - 1));
+      setSelected((s) => Math.max(0, Math.min(s + 1, filtered.length - 1)));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setSelected((s) => Math.max(s - 1, 0));
@@ -162,6 +160,10 @@ export const CommandPalette: React.FC = () => {
       filtered[selected]?.action();
     }
   };
+
+  useEffect(() => {
+    if (open) dialogRef.current?.querySelector('[data-selected="true"]')?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [selected, query, open]);
 
   const groups = [...new Set(filtered.map((c) => c.group))];
 
@@ -175,16 +177,16 @@ export const CommandPalette: React.FC = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setOpen(false)}
-            className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[200] bg-black/75"
           />
 
           {/* Palette */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: -20 }}
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.98, y: -10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -12 }}
+            exit={reduceMotion ? undefined : { opacity: 0, scale: 0.98, y: -8 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed top-[18vh] left-1/2 -translate-x-1/2 z-[201] w-[92vw] max-w-lg"
+            className="fixed top-[min(12dvh,6rem)] max-h-[84dvh] overflow-y-auto left-1/2 -translate-x-1/2 z-[201] w-[92vw] max-w-lg"
             role="dialog"
             aria-modal="true"
             aria-label="Command palette"
@@ -199,8 +201,8 @@ export const CommandPalette: React.FC = () => {
                   ref={inputRef}
                   value={query}
                   onChange={(e) => handleQueryChange(e.target.value)}
-                  placeholder="Type a command or jump to section…"
-                  className="flex-1 bg-transparent text-sm text-[var(--text-primary)] font-medium placeholder:text-[var(--text-muted)] outline-none"
+                  placeholder="Search or jump to."
+                  aria-label="Search portfolio" className="min-w-0 flex-1 bg-transparent text-base text-[var(--text-primary)] font-medium placeholder:text-[var(--text-muted)] outline-none"
                 />
                 <button type="button" onClick={() => setOpen(false)} aria-label="Close command palette" className="flex min-h-11 min-w-11 items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer transition-colors">
                   <X className="w-4 h-4" />
@@ -224,6 +226,7 @@ export const CommandPalette: React.FC = () => {
                         return (
                           <button
                             key={cmd.id}
+                            data-selected={selected === idx}
                             onClick={cmd.action}
                             onMouseEnter={() => setSelected(idx)}
                             className={`w-full min-h-11 flex items-center gap-3 px-5 py-3 text-left transition-colors cursor-pointer ${
@@ -244,7 +247,7 @@ export const CommandPalette: React.FC = () => {
                               )}
                             </span>
                             {selected === idx && (
-                              <span className="text-[10px] font-mono text-[var(--text-accent)]">↵</span>
+                              <span className="text-[10px] font-mono text-[var(--text-accent)]">?</span>
                             )}
                           </button>
                         );
@@ -255,8 +258,8 @@ export const CommandPalette: React.FC = () => {
 
               {/* Footer hint */}
               <div className="flex items-center justify-between px-5 py-2.5 border-t border-[var(--border-subtle)] text-[10px] font-mono text-[var(--text-muted)] bg-[var(--bg-primary)]/40">
-                <span>↑↓ navigate · ↵ select · esc close</span>
-                <span>⌘K</span>
+                <span> navigate � ? select � esc close</span>
+                <span>?K</span>
               </div>
             </div>
           </motion.div>

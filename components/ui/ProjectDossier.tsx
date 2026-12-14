@@ -110,45 +110,45 @@ export const ProjectDossier: React.FC<ProjectDossierProps> = ({ project, onClose
             }}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             ref={dialogRef}
-            className="relative z-10 my-8 w-full max-w-4xl overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--bg-card)] shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
+            className="relative z-10 flex max-h-[92dvh] flex-col w-full max-w-4xl overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--bg-card)] shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
           >
             {/* Ribbon */}
-            <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-3.5 font-mono text-[var(--text-micro)] uppercase tracking-[0.16em] sm:gap-4 sm:px-6 sm:tracking-[0.2em]">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-3.5 font-mono text-[var(--text-micro)] uppercase tracking-[0.16em] sm:gap-4 sm:px-6 sm:tracking-[0.2em]">
               <div className="flex min-w-0 items-center gap-2.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" />
                 <span className="min-w-0 break-words font-semibold text-[var(--text-accent)]">
                   Case Study // {project.id.toUpperCase()}
                 </span>
               </div>
-              <span className="shrink-0 text-right font-semibold text-[var(--text-muted)]">
-                {project.status ?? project.category}
-              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="hidden sm:inline text-right font-semibold text-[var(--text-muted)]">
+                  {project.status ?? project.category}
+                </span>
+                <motion.button
+                  onClick={onClose}
+                  whileHover={{ rotate: 90, scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  transition={{ duration: 0.2 }}
+                  aria-label="Close case study"
+                  className="cursor-pointer rounded-full border border-[var(--border-default)] bg-[var(--bg-primary)]/90 p-2 text-[var(--text-secondary)] transition-colors duration-300 hover:border-[var(--border-accent)] hover:text-[var(--text-accent)]"
+                >
+                  <X className="h-4 w-4" />
+                </motion.button>
+              </div>
             </div>
 
-            {/* Close */}
-            <motion.button
-              onClick={onClose}
-              whileHover={{ rotate: 90, scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              transition={{ duration: 0.2 }}
-              aria-label="Close case study"
-            className="absolute right-3 top-12 z-20 cursor-pointer rounded-full border border-[var(--border-default)] bg-[var(--bg-primary)]/90 p-2.5 text-[var(--text-secondary)] transition-colors duration-300 hover:border-[var(--border-accent)] hover:text-[var(--text-accent)] sm:right-4"
-            >
-              <X className="h-5 w-5" />
-            </motion.button>
-
             {/* Visual header */}
-            <div className="relative h-56 w-full overflow-hidden bg-[var(--bg-primary)] sm:h-72">
+            <div className="relative h-[min(26dvh,16rem)] w-full shrink-0 overflow-hidden bg-[var(--bg-primary)]">
               {project.image ? (
                 <Image
                   src={project.image}
-                  alt={`${project.title} — ${project.subtitle}`}
+                  alt={`${project.title} - ${project.subtitle}`}
                   fill
                   sizes="(max-width: 896px) 96vw, 896px"
                   className="object-cover"
                 />
               ) : (
-                // TODO(you): same as the card — add `image` in
+                // TODO(you): same as the card - add `image` in
                 // data/projects.ts once a preview asset exists.
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[linear-gradient(135deg,var(--bg-card)_0%,var(--bg-primary)_100%)]">
                   <span className="font-mono text-[var(--text-micro)] uppercase tracking-[0.3em] text-[var(--text-dim)]">
@@ -168,7 +168,7 @@ export const ProjectDossier: React.FC<ProjectDossierProps> = ({ project, onClose
             </div>
 
             {/* Body */}
-            <div className="max-h-[62vh] space-y-8 overflow-y-auto p-4 sm:p-8">
+            <div className="min-h-0 space-y-8 overflow-y-auto overscroll-contain p-4 sm:p-8">
               <div>
                 <h3 className="font-display text-[clamp(1.5rem,3vw,2.25rem)] font-bold uppercase leading-[1.05] tracking-[-0.035em] text-[var(--text-primary)]">
                   {project.title}

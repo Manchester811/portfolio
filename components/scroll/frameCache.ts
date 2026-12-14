@@ -1,194 +1,85 @@
-"use client";
+import { TOTAL_FRAMES, clampFrameIndex, framePath, type FrameBudget } from "./frameSequence";
 
-import {
-  TOTAL_FRAMES,
-  clampFrameIndex,
-  framePath,
-  type FrameBudget,
-} from "./frameSequence";
-
-export type LoadedListener = (index: number) => void;
-
-export interface FrameCache {
-  get(index: number): HTMLImageElement | undefined;
-  nearestLoaded(index: number): { index: number; img: HTMLImageElement } | null;
-  /** prioritise + stream frames around `index` */
-  focus(index: number): void;
-  /** queue the first frames up front so playback can start immediately */
-  prime(from: number, count: number): void;
-  onFrameReady(listener: LoadedListener): () => void;
-  dispose(): void;
-}
-
-/**
- * Windowed frame cache.
- *
- * Each 1600x1080 frame decodes to roughly 6.9 MB, so holding all 240 resident
- * would cost well over a gigabyte. Frames are streamed through a small window
- * around the current index and evicted by distance, which holds peak decoded
- * memory in the tens of megabytes. Frames are requested nearest-first, so the
- * frame the viewer is actually looking at always wins the queue.
- */
-export function createFrameCache(budget: FrameBudget, enabled = true): FrameCache {
-  const cache = new Map<number, HTMLImageElement>();
+export function createFrameCache(budget: FrameBudget) {
+  const decoded = new Map<number, HTMLImageElement>();
   const pending = new Set<number>();
   const failed = new Set<number>();
-  const listeners = new Set<LoadedListener>();
-  const desired: number[] = [];
-
-  let inFlight = 0;
+  const listeners = new Set<() => void>();
+  const queue: number[] = [];
+  let center = 0;
+  let direction = 1;
   let disposed = false;
 
-  /**
-   * Re-arm a disposed cache.
-   *
-   * The cache is memoised by the consumer, so React's StrictMode
-   * mount -> unmount -> mount cycle (and any genuine remount) reuses the same
-   * instance. Without this the instance would stay permanently disabled after
-   * the first cleanup and the sequence would never render again.
-   */
-  const arm = () => {
-    if (!disposed) return;
-    disposed = false;
-    inFlight = 0;
-  };
-
-  const notify = (index: number) => {
-    listeners.forEach((listener) => listener(index));
-  };
-
-  const pump = () => {
-    if (disposed || !enabled) return;
-
-    while (inFlight < budget.maxConcurrent && desired.length > 0) {
-      const index = desired.shift();
-      if (index === undefined) break;
-      if (cache.has(index) || pending.has(index) || failed.has(index)) continue;
-
-      pending.add(index);
-      inFlight += 1;
-
-      const img = new Image();
-      img.decoding = "async";
-
-      const settle = () => {
-        pending.delete(index);
-        inFlight -= 1;
-        if (!disposed) pump();
-      };
-
-      img.onload = () => {
-        settle();
-        cache.set(index, img);
-        const decode = img.decode?.();
-        if (decode && typeof decode.then === "function") {
-          decode.then(
-            () => !disposed && notify(index),
-            () => !disposed && notify(index)
-          );
-        } else {
-          notify(index);
+  async function load(index: number) {
+    pending.add(index);
+    const image = new Image();
+    image.decoding = "async";
+    image.src = framePath(index);
+    try {
+      // Count decode time against concurrency, not just transfer time.
+      await image.decode();
+      if (disposed) return;
+      decoded.set(index, image);
+      if (decoded.size > budget.maxCached) {
+        let farthest = index;
+        for (const key of decoded.keys()) {
+          if (Math.abs(key - center) > Math.abs(farthest - center)) farthest = key;
         }
-      };
-
-      img.onerror = () => {
-        // never retry a broken frame; it would spin the queue forever
-        failed.add(index);
-        settle();
-      };
-
-      img.src = framePath(index);
-    }
-  };
-
-  const evict = (center: number) => {
-    if (cache.size <= budget.maxCached) return;
-    const byDistance = [...cache.entries()].sort(
-      (a, b) => Math.abs(b[0] - center) - Math.abs(a[0] - center)
-    );
-    while (cache.size > budget.maxCached && byDistance.length > 0) {
-      const [index] = byDistance.shift()!;
-      cache.delete(index);
-    }
-  };
-
-  const queue = (center: number) => {
-    const target = clampFrameIndex(center);
-    const next: number[] = [];
-
-    for (let offset = 0; offset <= budget.lookAhead; offset++) {
-      const ahead = target + offset;
-      if (ahead <= TOTAL_FRAMES - 1) next.push(ahead);
-    }
-    for (let offset = 1; offset <= budget.lookBehind; offset++) {
-      const behind = target - offset;
-      if (behind >= 0) next.push(behind);
-    }
-
-    desired.length = 0;
-    for (const index of next) {
-      if (!cache.has(index) && !pending.has(index) && !failed.has(index)) {
-        desired.push(index);
+        decoded.delete(farthest);
       }
+      listeners.forEach(notify => notify());
+    } catch {
+      failed.add(index);
+    } finally {
+      pending.delete(index);
+      pump();
     }
+  }
 
-    pump();
-    evict(target);
-  };
+  function pump() {
+    while (!disposed && pending.size < budget.maxConcurrent && queue.length) {
+      const next = queue.shift()!;
+      if (!decoded.has(next) && !pending.has(next) && !failed.has(next)) void load(next);
+    }
+  }
 
   return {
-    get(index) {
-      return cache.get(index);
-    },
-
-    nearestLoaded(index) {
-      const exact = cache.get(index);
-      if (exact) return { index, img: exact };
-      for (let d = 1; d < TOTAL_FRAMES; d++) {
-        const after = cache.get(index + d);
-        if (after) return { index: index + d, img: after };
-        const before = cache.get(index - d);
-        if (before) return { index: index - d, img: before };
-      }
-      return null;
-    },
-
-    focus(index) {
-      arm();
-      queue(index);
-    },
-
-    prime(from, count) {
-      arm();
-      for (let offset = 0; offset < count; offset++) {
-        const index = from + offset;
-        if (index > TOTAL_FRAMES - 1) break;
-        if (cache.has(index) || pending.has(index) || failed.has(index)) continue;
-        desired.push(index);
+    focus(index: number) {
+      const jump = index - center;
+      direction = Math.sign(jump) || direction;
+      center = clampFrameIndex(index);
+      queue.length = 0;
+      queue.push(center);
+      // On a fling, leave room for the next scroll target instead of
+      // starting a batch of decodes the viewer will have already passed.
+      const ahead = Math.abs(jump) > budget.lookAhead ? 1 : budget.lookAhead;
+      for (let i = 1; i <= ahead; i++) {
+        const next = center + direction * i;
+        if (next >= 0 && next < TOTAL_FRAMES) queue.push(next);
+        if (i <= budget.lookBehind) {
+          const previous = center - direction * i;
+          if (previous >= 0 && previous < TOTAL_FRAMES) queue.push(previous);
+        }
       }
       pump();
     },
-
-    onFrameReady(listener) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
+    nearestLoaded(target: number) {
+      let nearest: { index: number; img: HTMLImageElement } | null = null;
+      for (const [index, img] of decoded) {
+        if (!nearest || Math.abs(index - target) < Math.abs(nearest.index - target)) nearest = { index, img };
+      }
+      return nearest;
     },
-
+    onFrameReady(fn: () => void) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    pause() { queue.length = 0; },
     dispose() {
       disposed = true;
-      desired.length = 0;
+      queue.length = 0;
       listeners.clear();
-      pending.clear();
-      failed.clear();
-      cache.forEach((img) => {
-        img.onload = null;
-        img.onerror = null;
-        img.src = "";
-      });
-      cache.clear();
-      inFlight = 0;
+      decoded.clear();
     },
   };
 }

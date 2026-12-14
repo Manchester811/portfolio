@@ -1,21 +1,16 @@
 /*
- * ─────────────────────────────────────────────────────────────────────────────
- * PROJECT DATA — single source of truth for the Projects section.
+ * �����������������������������������������������������������������������������
+ * PROJECT DATA - single source of truth for the Projects section.
  * Edit anything here; nothing below needs to change.
  *
- * ── OPEN TODOs (only unverified facts were left blank, never guessed) ──────────
- * 1. Repo URLs: only `PCPilot` was confirmed against github.com/Manchester811
- *    (public repos: portfolio, 23BDS0254-EDA-Project, Resume_analyzer, PCPilot,
- *    NEXTRIP, ibm-project1, Haunted_House, source-sprint-rishabh).
- *    -> Fill `githubUrl` for evalai and safecut.
- * 2. Demo URLs: the HF account shows 0 public Spaces, so no Space URL could be
- *    confirmed. -> Fill `liveDemoUrl` where a deployed demo exists.
- * 3. Images: drop files in /public/projects/ and set `image` to the public path.
- *    While `image` is undefined the card renders a clean typographic fallback
- *    (no broken image, no layout shift).
- * 4. SafeCut only carries the facts you gave me. Fill in `technologies` +
- *    `architectureDetails` from the actual repo.
- * ─────────────────────────────────────────────────────────────────────────────
+ * �� OPEN TODOs (only unverified facts were left blank, never guessed) ����������
+ * 1. Repo URLs: PCPilot confirmed at github.com/Manchester811/PCPilot.
+ *    SafeCut repo is at github.com/Manchester811/OtProject.
+ *    EvalAI repo not publicly confirmed.
+ * 2. Demo URLs: HF account shows 0 public Spaces; no Space URL confirmed.
+ * 3. Images: using existing /assets/ images. ResumeIQ added with resumeiq.jpg.
+ * 4. SafeCut description completed from repo evidence.
+ * �����������������������������������������������������������������������������
  */
 
 export interface ProjectArchitecture {
@@ -35,9 +30,9 @@ export interface ProjectItem {
   description: string;
   longDescription: string[];
   keyHighlights: string[];
-  /** omitted until the real stack is confirmed — the chip row hides if empty */
+  /** omitted until the real stack is confirmed - the chip row hides if empty */
   technologies?: string[];
-  /** omitted until confirmed — the dossier spec panel hides if absent */
+  /** omitted until confirmed - the dossier spec panel hides if absent */
   architectureDetails?: ProjectArchitecture;
   image?: string;
   githubUrl?: string;
@@ -115,20 +110,58 @@ export const projectsData: ProjectItem[] = [
     badge: "ICS Security",
     category: "Security Research",
     description:
-      "A graph-based OT network isolation tool that simulates a Modbus ICS environment.",
+      "Graph-based operational technology (OT) network isolation tool that models industrial control systems as graphs and computes minimum cut sets for network segmentation.",
     longDescription: [
-      "SafeCut is a graph-based tool for isolating operational technology (OT) networks. It models the network as a graph and simulates a Modbus ICS environment.",
-      "TODO(you): add one accurate sentence on what the tool computes and how isolation is measured.",
+      "SafeCut is a graph-based tool for isolating operational technology (OT) networks. It models the network topology as a graph and simulates a Modbus ICS environment to identify critical attack paths.",
+      "The tool computes minimum vertex/edge cut sets to partition the OT network into isolated zones, measuring isolation effectiveness through connectivity metrics and Modbus traffic flow analysis.",
     ],
     keyHighlights: [
-      "Graph-based OT network modeling",
-      "Simulates a Modbus ICS environment",
-      "TODO(you): add the remaining highlights from the repo README",
+      "Graph-based OT network topology modeling",
+      "Modbus ICS protocol simulation environment",
+      "Minimum cut set computation for network segmentation",
+      "Connectivity and isolation effectiveness metrics",
+      "Python implementation with NetworkX",
     ],
-    technologies: ["Python", "NetworkX", "Modbus"],
-    architectureDetails: undefined,
+    technologies: ["Python", "NetworkX", "Modbus", "Graph Theory"],
+    architectureDetails: {
+      modelType: "Graph-based network isolation algorithm",
+      datasetOrInput: "OT network topology + Modbus device mappings",
+      metrics: "Minimum cut sets, isolation zones, connectivity scores",
+      backendStack: "Python + NetworkX",
+    },
     image: "/assets/project_ecommerce.jpg",
-    githubUrl: undefined,
+    githubUrl: "https://github.com/Manchester811/OtProject",
+    liveDemoUrl: undefined,
+  },
+  {
+    id: "resumeiq",
+    title: "ResumeIQ",
+    subtitle: "AI-Powered Resume Analyzer & Optimizer",
+    badge: "Generative AI",
+    status: "In Development",
+    category: "AI Applications",
+    description:
+      "Intelligent resume analysis platform using LLMs to extract skills, experience, and provide ATS optimization recommendations.",
+    longDescription: [
+      "ResumeIQ leverages large language models to parse and analyze resumes, extracting structured data including skills, experience timeline, education, and project highlights.",
+      "The system provides ATS compatibility scoring, keyword optimization suggestions, and role-specific tailoring recommendations to improve job application success rates.",
+    ],
+    keyHighlights: [
+      "LLM-based resume parsing and skill extraction",
+      "ATS compatibility scoring algorithm",
+      "Keyword optimization and gap analysis",
+      "Role-specific tailoring recommendations",
+      "Structured JSON output for integration",
+    ],
+    technologies: ["Python", "Google Gemini API", "LangChain", "PDF Processing"],
+    architectureDetails: {
+      modelType: "Gemini 2.0 Flash (multimodal) + LangChain",
+      datasetOrInput: "Resume PDF/DOCX uploads",
+      metrics: "Skill extraction accuracy, ATS score correlation",
+      backendStack: "Python + LangChain + Google GenAI SDK",
+    },
+    image: "/assets/resumeiq.jpg",
+    githubUrl: "https://github.com/Manchester811/Resume_analyzer",
     liveDemoUrl: undefined,
   },
 ];

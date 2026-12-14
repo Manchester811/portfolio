@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useSyncExternalStore } from "react";
 import { useReducedMotion } from "framer-motion";
-import GradientASCII from "@/components/reactbits/GradientASCII";
+import GradientASCII from "@/components/ui/GradientASCII";
 import { getServerTheme, getTheme, subscribeTheme } from "@/lib/theme";
 
 export const BackgroundGlow: React.FC = () => {

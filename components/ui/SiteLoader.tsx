@@ -7,7 +7,7 @@ import { framePath } from "@/components/scroll/frameSequence";
 const MAX_DURATION = 1800;
 const FIRST_VISIT_DURATION = 1250;
 
-export function SiteLoader() {
+export function SiteLoader({ onReady }: { onReady: () => void }) {
   const shouldReduceMotion = useReducedMotion();
   const [visible, setVisible] = useState(true);
   const [progress, setProgress] = useState(0);
@@ -23,7 +23,7 @@ export function SiteLoader() {
       // loader still works; it simply behaves like a first visit each time.
     }
 
-    const sources = [framePath(0), framePath(1), "/assets/avatar.jpg"];
+    const sources = shouldReduceMotion ? [framePath(0)] : [framePath(0), framePath(1)];
     let loaded = 0;
 
     const updateProgress = () => {
@@ -45,13 +45,14 @@ export function SiteLoader() {
     const closeTimer = window.setTimeout(() => {
       setProgress(100);
       setVisible(false);
+      onReady();
     }, Math.min(duration, MAX_DURATION));
 
     return () => {
       window.clearInterval(progressTimer);
       window.clearTimeout(closeTimer);
     };
-  }, [shouldReduceMotion]);
+  }, [shouldReduceMotion, onReady]);
 
   return (
     <AnimatePresence>

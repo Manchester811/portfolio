@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useEffect } from "react";
+import { animate, useInView } from "framer-motion";
 import { useReducedMotion } from "framer-motion";
 
 interface CountUpProps {
@@ -22,47 +23,25 @@ export function CountUp({
 }: CountUpProps) {
   const shouldReduceMotion = useReducedMotion();
   const ref = useRef<HTMLSpanElement>(null);
-  const [value, setValue] = useState(end); // server-render real value
-  const [hasStarted, setHasStarted] = useState(false);
+  const inView = useInView(ref, { once: true, amount: 0.35 });
 
   useEffect(() => {
-    if (shouldReduceMotion) return;
-
-    const element = ref.current;
-    if (!element || hasStarted) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        setHasStarted(true);
-
-        const start = performance.now();
-        let frame = 0;
-        const tick = (now: number) => {
-          const progress = Math.min((now - start) / duration, 1);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          setValue(end * eased);
-          if (progress < 1) frame = requestAnimationFrame(tick);
-        };
-        frame = requestAnimationFrame(tick);
-
-        observer.disconnect();
-        return () => cancelAnimationFrame(frame);
+    const node = ref.current;
+    if (!node || shouldReduceMotion || !inView) return;
+    const controls = animate(0, end, {
+      duration: duration / 1000,
+      ease: "easeOut",
+      onUpdate(value) {
+        node.textContent = prefix + value.toFixed(decimals) + suffix;
       },
-      { threshold: 0.35 }
-    );
+    });
+    return () => controls.stop();
+  }, [duration, end, decimals, prefix, suffix, inView, shouldReduceMotion]);
 
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [duration, end, hasStarted, shouldReduceMotion]);
-
-  const displayedValue = shouldReduceMotion ? end : value;
-
+  const total = prefix + end.toFixed(decimals) + suffix;
   return (
-    <span ref={ref} className={className}>
-      {prefix}
-      {displayedValue.toFixed(decimals)}
-      {suffix}
+    <span aria-label={total} ref={ref} className={className}>
+      {total}
     </span>
   );
 }

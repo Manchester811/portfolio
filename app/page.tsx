@@ -20,11 +20,13 @@ import { TechMarquee } from "@/components/ui/TechMarquee";
 import { Footer } from "@/components/layout/Footer";
 
 export default function Home() {
+  const [ready, setReady] = React.useState(false);
+  const reveal = React.useCallback(() => setReady(true), []);
   return (
     <SmoothScrollProvider>
       <div className="relative min-h-screen overflow-x-clip bg-[var(--bg-primary)] text-[var(--text-primary)] selection:bg-[var(--accent-primary-muted)] selection:text-[var(--text-primary)]">
-        <SiteLoader />
-        {/* Custom cursor (desktop only — auto-hides on touch) */}
+        <SiteLoader onReady={reveal} />
+        {/* Custom cursor (desktop only - auto-hides on touch) */}
         <CustomCursor />
 
         {/* Command palette (Ctrl+K) */}
@@ -37,8 +39,8 @@ export default function Home() {
         <Navbar />
 
         {/* Main cinematic content frame */}
-        <main className="relative z-10 flex flex-col min-h-screen">
-          <Hero />
+        <main id="main-content" className="relative flex flex-col min-h-screen">
+          <Hero ready={ready} />
 
           <div className="mx-auto w-full max-w-[var(--container-max)] flex-1 px-4 pb-24 pt-10 sm:px-6 sm:pt-14 lg:px-8">
             <div className="flex flex-col gap-8 sm:gap-10 lg:gap-12">

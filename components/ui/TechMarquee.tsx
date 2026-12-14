@@ -1,26 +1,24 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useInView } from "framer-motion";
+import { useRef } from "react";
 import { stackData } from "@/data/stack";
 import { MotionSection } from "@/components/ui/MotionSection";
 
 const duplicate = [...stackData, ...stackData];
 
 function MarqueeRow({ reverse = false, items }: { reverse?: boolean; items: string[] }) {
-  const shouldReduceMotion = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const visible = useInView(ref);
   return (
-    <div className="tech-marquee__viewport" aria-label="Technology stack">
-      <motion.div
-        className="tech-marquee__track"
-        animate={shouldReduceMotion ? undefined : { x: reverse ? ["-50%", "0%"] : ["0%", "-50%"] }}
-        transition={shouldReduceMotion ? undefined : { duration: 30, ease: "linear", repeat: Infinity }}
-      >
+    <div ref={ref} data-visible={visible} className="tech-marquee__viewport" aria-label="Technology stack">
+      <div className={reverse ? "tech-marquee__track is-reversed" : "tech-marquee__track"}>
         {items.map((item, index) => (
-          <span key={`${item}-${index}`} className="tech-marquee__item">
+          <span aria-hidden={reverse || index >= stackData.length} key={`${item}-${index}`} className="tech-marquee__item">
             {item}
           </span>
         ))}
-      </motion.div>
+      </div>
     </div>
   );
 }
@@ -38,7 +36,7 @@ export function TechMarquee() {
           </div>
           <p className="body-text-sm max-w-xs">Hover to pause the stack stream.</p>
         </div>
-        <div className="space-y-3" aria-label="Technology stack marquee" aria-describedby="tech-stack-desc" onMouseEnter={(event) => event.currentTarget.classList.add("is-paused")} onMouseLeave={(event) => event.currentTarget.classList.remove("is-paused")}>
+        <div className="space-y-3" aria-label="Technology stack marquee" onMouseEnter={(event) => event.currentTarget.classList.add("is-paused")} onMouseLeave={(event) => event.currentTarget.classList.remove("is-paused")}>
           <MarqueeRow items={duplicate} aria-hidden="true" />
           <MarqueeRow items={duplicate} reverse aria-hidden="true" />
         </div>

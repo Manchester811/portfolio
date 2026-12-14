@@ -25,13 +25,14 @@ export const SmoothScrollProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (shouldReduceMotion) return;
 
     const lenis = new Lenis({
-      duration: 1.4,
+      duration: 0.65,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 0.9,
-      touchMultiplier: 1.5,
+      wheelMultiplier: 1,
+      touchMultiplier: 1,
+      prevent: (node) => node.getAttribute("role") === "dialog",
     });
 
     lenisRef.current = lenis;
@@ -71,7 +72,7 @@ export const SmoothScrollProvider: React.FC<{ children: React.ReactNode }> = ({ 
     };
   }, [shouldReduceMotion]);
 
-  // scrollTo is a stable callback – does NOT read lenisRef during render
+  // scrollTo is a stable callback - does NOT read lenisRef during render
   const scrollTo = useCallback(
     (target: string | HTMLElement, options?: { offset?: number; duration?: number }) => {
       const lenis = lenisRef.current;

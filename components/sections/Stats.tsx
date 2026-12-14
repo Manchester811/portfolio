@@ -31,12 +31,20 @@ export function Stats() {
           {stats.map((stat, index) => (
             <motion.div
               key={stat.label}
-              initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 18 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
               transition={{ duration: 0.6, delay: index * 0.06 }}
-              className="bg-[var(--bg-primary)] p-5 sm:p-7"
+              className="relative bg-[var(--bg-primary)] p-5 sm:p-7"
             >
+              <motion.span
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-px origin-left bg-gradient-to-r from-transparent via-[var(--text-primary)] to-transparent"
+                initial={shouldReduceMotion ? false : { scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.15 + index * 0.12, duration: 0.7, ease: "easeOut" }}
+              />
               <span className="label-muted">{stat.label}</span>
               <CountUp end={stat.value} decimals={stat.decimals} suffix={stat.suffix} className="mt-5 block font-display text-[clamp(2rem,5vw,4.5rem)] font-bold leading-none tracking-[-0.06em] text-[var(--text-primary)]" />
               <p className="mt-3 text-sm text-[var(--text-secondary)]">{stat.subtext}</p>

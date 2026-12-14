@@ -42,10 +42,10 @@ export const CertificationsLanguages: React.FC = () => {
         </div>
 
         {/* =====================================================
-            CERTIFICATIONS — four compact cards in one horizontal row
+            CERTIFICATIONS - four compact cards in one horizontal row
         ===================================================== */}
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {certificationsData.map((cert, index) => (
             <motion.article
               key={cert.id}
@@ -78,11 +78,11 @@ export const CertificationsLanguages: React.FC = () => {
                     href={cert.verificationUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`Verify ${cert.name} — opens in a new tab`}
+                    aria-label={`Verify ${cert.name} - opens in a new tab`}
                     data-cursor-hover
                     className="link-primary inline-flex items-center gap-1 font-mono text-[var(--text-micro)] tracking-[0.08em] text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-300 hover:decoration-[var(--text-primary)]"
                   >
-                    Verify <span aria-hidden="true">↗</span>
+                    Verify <span aria-hidden="true">?</span>
                   </a>
                 )}
               </div>

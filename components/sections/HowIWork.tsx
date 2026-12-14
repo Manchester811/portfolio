@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { workPrinciples } from "@/data/workPrinciples";
 import { MotionSection } from "@/components/ui/MotionSection";
-import { BlurText } from "@/components/reactbits/BlurText";
+import { BlurText } from "@/components/ui/BlurText";
 
 export function HowIWork() {
   const [open, setOpen] = useState(workPrinciples[0]?.id ?? "");

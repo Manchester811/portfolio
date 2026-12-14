@@ -5,8 +5,8 @@ import { skillCategories } from "@/data/skills";
 import { MotionSection } from "@/components/ui/MotionSection";
 import { motion, useReducedMotion } from "framer-motion";
 import { Brain, Code, Database, Server, type LucideIcon } from "lucide-react";
-import { SpotlightCard } from "@/components/reactbits/SpotlightCard";
-import { FadeContent } from "@/components/reactbits/FadeContent";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
+import { FadeContent } from "@/components/ui/FadeContent";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -51,12 +51,12 @@ export const Skills: React.FC = () => {
         </div>
 
         {/* =====================================================
-            CAPABILITY GRID — four compact categories in one row
+            CAPABILITY GRID - four compact categories in one row
             on desktop, so no single card is forced to be tall.
         ===================================================== */}
 
         <FadeContent
-          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4"
+          className="grid grid-cols-1 gap-5 sm:grid-cols-2 2xl:grid-cols-4 lg:gap-4"
           effect="fade"
           blur={2}
           duration={0.72}
@@ -94,7 +94,7 @@ export const Skills: React.FC = () => {
                         </span>
                       );
                     })()}
-                    <h3 className="pt-1 font-display text-[clamp(1.05rem,1.4vw,1.35rem)] font-bold uppercase leading-[1.1] tracking-[-0.02em] text-[var(--text-primary)]">
+                    <h3 className="min-w-0 pt-1 font-display text-[clamp(1.05rem,1.4vw,1.35rem)] font-bold uppercase leading-[1.1] tracking-[-0.02em] text-[var(--text-primary)]">
                       {cat.category}
                     </h3>
                   </div>

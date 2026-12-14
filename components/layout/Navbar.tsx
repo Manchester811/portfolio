@@ -6,7 +6,7 @@ import { ArrowUpRight, Menu, Search, X } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useSmoothScroll } from "@/components/layout/SmoothScroll";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { GooeyNav } from "@/components/reactbits/GooeyNav";
+import { GooeyNav } from "@/components/ui/GooeyNav";
 
 interface NavItem {
   id: string;
@@ -100,7 +100,7 @@ export const Navbar: React.FC = () => {
       }}
     >
       <div className="glass-pill flex w-full min-w-0 items-center gap-2 rounded-full px-2.5 py-2 sm:w-max sm:gap-3 sm:px-4 sm:py-2.5 lg:gap-5 lg:px-5 lg:py-3">
-        <a href="#hero" onClick={(e) => { e.preventDefault(); handleNavClick("hero"); }} className="nav-icon-button font-display text-xs font-bold shrink-0" aria-label="Rishabh Jain — back to top" title="Rishabh Jain">
+        <a href="#hero" onClick={(e) => { e.preventDefault(); handleNavClick("hero"); }} className="nav-icon-button font-display text-xs font-bold shrink-0" aria-label="Rishabh Jain - back to top" title="Rishabh Jain">
           <span className="flex size-8 items-center justify-center rounded-full bg-[var(--text-primary)] text-[var(--bg-primary)]">RJ</span>
         </a>
 
@@ -125,7 +125,7 @@ export const Navbar: React.FC = () => {
           >
             {mobileMenuOpen ? <X className="size-4" aria-hidden="true" /> : <Menu className="size-4" aria-hidden="true" />}
           </button>
-          <button type="button" onClick={() => { setMobileMenuOpen(false); window.dispatchEvent(new Event("open-command-palette")); }} className="nav-icon-button" data-cursor-hover aria-label="Open command palette" title="Search · Ctrl/⌘ K">
+          <button type="button" onClick={() => { setMobileMenuOpen(false); window.dispatchEvent(new Event("open-command-palette")); }} className="nav-icon-button" data-cursor-hover aria-label="Open command palette" title="Search � Ctrl/? K">
             <Search className="size-4" aria-hidden="true" />
           </button>
           <ThemeToggle />
@@ -147,7 +147,7 @@ export const Navbar: React.FC = () => {
             </nav>
             <div className="mt-2 grid grid-cols-2 gap-1 border-t border-[var(--border-subtle)] pt-2">
               <button type="button" onClick={openContact} className="btn-primary col-span-2 min-h-11 px-3"><span>Start a conversation</span><ArrowUpRight className="h-4 w-4" /></button>
-              <a href={personalData.resumeUrl} target="_blank" rel="noopener noreferrer" className="nav-link flex min-h-11 items-center justify-center gap-1 rounded-full text-xs"><span>Download Résumé</span><ArrowUpRight className="h-4 w-4" /></a>
+              <a href={personalData.resumeUrl} target="_blank" rel="noopener noreferrer" className="nav-link flex min-h-11 items-center justify-center gap-1 rounded-full text-xs"><span>Download R�sum�</span><ArrowUpRight className="h-4 w-4" /></a>
               <a href={personalData.github} target="_blank" rel="noopener noreferrer" className="nav-link flex min-h-11 items-center justify-center gap-1 rounded-full text-xs"><span>GitHub</span><ArrowUpRight className="h-4 w-4" /></a>
             </div>
           </motion.div>

@@ -41,8 +41,35 @@ export const ExperienceEducation: React.FC = () => {
           </motion.h2>
         </div>
 
+        <div className="learning-curve" aria-hidden="true">
+          <svg viewBox="0 0 1000 120" preserveAspectRatio="none" fill="none">
+            {[0, 1, 2].map(i => (
+              <motion.path
+                key={i}
+                d="M0 95 H80 C260 95 230 40 430 60 S690 23 920 23 H1000"
+                transform={`translate(0 ${i * 7 - 7})`}
+                stroke="currentColor"
+                strokeOpacity={i === 1 ? 0.9 : 0.22}
+                vectorEffect="non-scaling-stroke"
+                initial={shouldReduceMotion ? false : { pathLength: 0 }}
+                whileInView={{ pathLength: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 1.35, delay: i * 0.1, ease }}
+              />
+            ))}
+          </svg>
+          {["2023", "2025", "2027"].map((year, index) => (
+            <motion.span key={year} className="label"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+              whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+              transition={{ delay: 0.15 + index * 0.25 }}>
+              {year}
+            </motion.span>
+          ))}
+        </div>
+
         {/* =====================================================
-            SPLIT LAYOUT — EXPERIENCE | EDUCATION
+            SPLIT LAYOUT - EXPERIENCE | EDUCATION
         ===================================================== */}
 
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-2 lg:gap-0">

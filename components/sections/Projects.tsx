@@ -8,9 +8,12 @@ import { projectsData, type ProjectItem } from "@/data/projects";
 import { ArchitectureDiagram } from "@/components/ui/ArchitectureDiagram";
 import { ProjectDossier } from "@/components/ui/ProjectDossier";
 import { MotionSection } from "@/components/ui/MotionSection";
-import { SpotlightCard } from "@/components/reactbits/SpotlightCard";
-import { FadeContent } from "@/components/reactbits/FadeContent";
-import { ClickSpark } from "@/components/reactbits/ClickSpark";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
+import { FadeContent } from "@/components/ui/FadeContent";
+import { ClickSpark } from "@/components/ui/ClickSpark";
+
+import { RevealWord } from "@/components/ui/RevealWord";
+import { ProjectStage } from "@/components/ui/ProjectStage";
 
 export function Projects() {
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -26,15 +29,19 @@ export function Projects() {
         <div className="mb-10 flex flex-col gap-6 border-b border-[var(--border-default)] pb-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <span className="label block">01 / Work</span>
-            <h2 className="heading-display mt-5 text-[var(--text-primary)]">Selected <span className="text-[var(--text-muted)]">systems.</span></h2>
+            <h2 className="heading-display mt-5 text-[var(--text-primary)]" aria-label="Selected systems.">
+              <RevealWord word="Selected" delay={0.08} />{" "}
+              <span className="text-[var(--text-muted)]"><RevealWord word="systems." delay={0.27} /></span>
+            </h2>
           </div>
           <a href="https://github.com/Manchester811" target="_blank" rel="noopener noreferrer" className="link-primary inline-flex min-h-11 items-center gap-2 font-mono text-[var(--text-label-sm)] uppercase tracking-[0.18em]" data-cursor-hover>
             GitHub <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </div>
 
-        <div className="mb-8 overflow-x-auto pb-2" role="tablist" aria-label="Selected projects">
-          <div className="flex min-w-max gap-2">
+        <ProjectStage index={selectedIndex} onSelect={setSelectedIndex} onOpen={() => setSelectedProject(project)} />
+        <div className="mb-8 overflow-x-auto pb-2" role="tablist" aria-label="Selected projects" aria-orientation="horizontal">
+          <div className="flex flex-wrap justify-center gap-2">
             {projectsData.map((item, index) => {
               const active = index === selectedIndex;
               return (
@@ -63,9 +70,9 @@ export function Projects() {
             id={`project-panel-${project.id}`}
             role="tabpanel"
             aria-labelledby={`project-tab-${project.id}`}
-             initial={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -12, filter: "blur(8px)" }}
+             initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -12 }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="relative"
           >
@@ -107,7 +114,7 @@ export function Projects() {
                   <span className="h-1.5 w-1.5 rounded-full bg-[var(--text-primary)]" />
                   <span className="label-muted">{project.badge}</span>
                 </div>
-                <h3 className="font-display text-[clamp(2.4rem,6vw,5.8rem)] font-bold uppercase leading-[0.86] tracking-[-0.06em] text-[var(--text-primary)]">{project.title}</h3>
+                <h3 className="font-display text-[clamp(1.95rem,4.2vw,4.3rem)] font-bold uppercase leading-[0.86] tracking-[-0.06em] text-[var(--text-primary)]">{project.title}</h3>
                 <p className="mt-6 max-w-md text-xl leading-snug text-[var(--text-secondary)]">{project.subtitle}</p>
                 <p className="project-description mt-5">{project.description}</p>
 
@@ -115,7 +122,7 @@ export function Projects() {
                   {[
                     { label: "Domain", value: project.category },
                     { label: "Type", value: project.badge },
-                    { label: "Stack", value: project.technologies?.slice(0, 2).join(" · ") ?? "See project notes" },
+                    { label: "Stack", value: project.technologies?.slice(0, 2).join(" � ") ?? "See project notes" },
                     { label: "Status", value: project.status ?? "Documented" },
                   ].map((stat) => (
                     <div key={stat.label} className="min-w-0 bg-[var(--bg-primary)] p-4">

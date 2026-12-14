@@ -4,7 +4,7 @@ import React from "react";
 import { personalData } from "@/data/personal";
 import { MotionSection } from "@/components/ui/MotionSection";
 import { motion, useReducedMotion } from "framer-motion";
-import { FadeContent } from "@/components/reactbits/FadeContent";
+import { FadeContent } from "@/components/ui/FadeContent";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -41,7 +41,7 @@ export const About: React.FC = () => {
         </div>
 
         {/* =====================================================
-            BODY — 7 / 5 horizontal split
+            BODY - 7 / 5 horizontal split
         ===================================================== */}
 
         <FadeContent
@@ -54,7 +54,7 @@ export const About: React.FC = () => {
           once
         >
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-12">
-          {/* ---------- LEFT — HEADING + STATEMENT + PROFILE ---------- */}
+          {/* ---------- LEFT - HEADING + STATEMENT + PROFILE ---------- */}
           <div className="min-w-0 lg:col-span-7">
             <motion.h2
               initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 24 }}
@@ -120,10 +120,10 @@ export const About: React.FC = () => {
             </div>
           </div>
 
-          {/* ---------- RIGHT — 2x2 CAPABILITY CARDS ---------- */}
+          {/* ---------- RIGHT - 2x2 CAPABILITY CARDS ---------- */}
           <div className="min-w-0 lg:col-span-5">
             <p className="label-muted mb-5">Capabilities</p>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-3">
               {capabilities.map((area, i) => (
                 <motion.div
                   key={area}

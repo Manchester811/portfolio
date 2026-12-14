@@ -7,7 +7,6 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react";
-import emailjs from "@emailjs/browser";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
@@ -22,7 +21,7 @@ import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
 import { MotionSection } from "@/components/ui/MotionSection";
 import { LocalTime } from "@/components/ui/LocalTime";
 import { personalData } from "@/data/personal";
-import { FadeContent } from "@/components/reactbits/FadeContent";
+import { FadeContent } from "@/components/ui/FadeContent";
 
 interface FormValues {
   name: string;
@@ -80,21 +79,21 @@ function ContactForm({ onSuccess }: { onSuccess: () => void }) {
 
   const update =
     (field: keyof FormValues) =>
-      (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        setValues((current) => ({
-          ...current,
-          [field]: event.target.value,
-        }));
+    (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setValues((current) => ({
+        ...current,
+        [field]: event.target.value,
+      }));
 
-        setErrors((current) => ({
-          ...current,
-          [field]: undefined,
-        }));
+      setErrors((current) => ({
+        ...current,
+        [field]: undefined,
+      }));
 
-        setSubmitError(null);
-      };
+      setSubmitError(null);
+    };
 
-  // EmailJS form submission
+  // Submit via /api/contact (Resend)
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -113,39 +112,28 @@ function ContactForm({ onSuccess }: { onSuccess: () => void }) {
       return;
     }
 
-    // EmailJS configuration
-    const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
-    const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
-    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-
-    if (!serviceId || !templateId || !publicKey) {
-      console.error(
-        "[contact] EmailJS environment variables are missing."
-      );
-
-      setSubmitError(
-        "The contact form is not configured yet. Please email me directly."
-      );
-
-      return;
-    }
-
     setIsSubmitting(true);
     setSubmitError(null);
 
     try {
-      await emailjs.send(
-        serviceId,
-        templateId,
-        {
-          user_name: values.name.trim(),
-          user_email: values.email.trim(),
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: values.name.trim(),
+          email: values.email.trim(),
           phone: values.phone.trim() || "Not provided",
           subject: values.subject.trim() || "Portfolio Contact",
           message: values.message.trim(),
-        },
-        { publicKey }
-      );
+          website: values.website.trim(),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to send message");
+      }
 
       // Reset form after successful submission
       setValues(EMPTY_FORM);
@@ -153,7 +141,7 @@ function ContactForm({ onSuccess }: { onSuccess: () => void }) {
 
       onSuccess();
     } catch (error) {
-      console.error("[contact] EmailJS submission failed:", error);
+      console.error("[contact] Submission failed:", error);
 
       setSubmitError(
         "Oops! Something went wrong. Please try again or email me directly."
@@ -350,7 +338,7 @@ function ContactForm({ onSuccess }: { onSuccess: () => void }) {
         className="btn-primary w-full cursor-pointer py-4 text-[var(--text-label-sm)] disabled:cursor-not-allowed disabled:opacity-60"
       >
         <span>
-          {isSubmitting ? "Sending…" : "Send request"}
+          {isSubmitting ? "Sending." : "Send request"}
         </span>
 
         {isSubmitting ? (
@@ -512,7 +500,7 @@ function ContactModal({
                 </div>
 
                 <h3 className="mt-6 font-display text-3xl font-bold uppercase tracking-[-0.04em] text-[var(--text-primary)]">
-                  Request sent — Thank you!
+                  Request sent - Thank you!
                 </h3>
 
                 <p className="mt-3 max-w-sm text-sm leading-7 text-[var(--text-secondary)]">
@@ -613,7 +601,7 @@ export function Contact() {
                 <LocalTime />
               </div>
 
-              <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
                 {channels.map((channel) => {
                   const Icon = channel.icon;
 
@@ -657,7 +645,7 @@ export function Contact() {
                         className="ml-auto shrink-0 text-[var(--text-muted)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                         aria-hidden="true"
                       >
-                        ↗
+                        ?
                       </span>
                     </a>
                   );
